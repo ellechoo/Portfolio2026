@@ -15,9 +15,9 @@
      text, one bright blue accent, and a warm neutral "surface" tone for
      media placeholders. */
   --bg: #FFFFFF;
-  --ink: #1A1B4B;
-  --muted: #6A7DE6;
-  --accent: #2F3FE0;
+  --ink: #000b69;
+  --muted: #69a0ff;
+  --accent: #2573fb;
   --surface: #EFEDE6;
   --surface-hover: #E4E1D4;
   --line: #1A1B4B;
@@ -2083,7 +2083,7 @@ h1, h2, h3 {
 .home-credit {
   flex: 1 1 auto;
   min-width: 0;
-  color: var(--muted);
+  color: var(--ink);
 }
 .to-top {
   flex: 0 0 auto;
@@ -2092,7 +2092,7 @@ h1, h2, h3 {
   border: none;
   text-align: right;
   white-space: nowrap;
-  color: var(--muted);
+  color: var(--ink);
   cursor: pointer;
   transition: color 0.2s ease, opacity 0.2s ease;
 }
