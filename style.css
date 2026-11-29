@@ -16,7 +16,7 @@
      media placeholders. */
   --bg: #FFFFFF;
   --ink: #1A1B4B;
-  --muted: #565B80;
+  --muted: #6A7DE6;
   --accent: #2F3FE0;
   --surface: #EFEDE6;
   --surface-hover: #E4E1D4;
@@ -682,12 +682,36 @@ button.contact-toggle {
   justify-content: flex-start;
 }
 
+.project-frame {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
 .project-image img,
 .project-image video {
   display: block;
   height: 100%;
   width: auto;
   max-width: 100%;
+  transition: transform 0.35s ease;
+}
+
+/* Hover: the image zooms in slightly, clipped by .project-frame so it
+   stays inside its own edges. Mouse/trackpad only (a tap would leave it
+   stuck zoomed). */
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover .project-image img,
+  .project-card:hover .project-image video {
+    transform: scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-image img,
+  .project-image video { transition: none; }
+  .project-card:hover .project-image img,
+  .project-card:hover .project-image video { transform: none; }
 }
 
 /* Deliberately small and quiet — just enough to identify the project,
@@ -1376,31 +1400,6 @@ button.contact-toggle {
   opacity: 1;
 }
 
-/* Trail echoes: short-lived clones of the star (spawned in JS as the
-   cursor moves, spaced out and kept brief so the trail stays light
-   rather than crowding the page), each one fading and growing
-   slightly before removing itself. Purely decorative, so given no
-   pointer-events of its own. */
-.cursor-echo {
-  position: fixed;
-  pointer-events: none;
-  z-index: 1090;
-  overflow: visible;
-  mix-blend-mode: normal;
-  animation: cursor-echo-fade 1.3s ease-out forwards;
-}
-
-.cursor-echo path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.1;
-  stroke-linejoin: round;
-}
-
-@keyframes cursor-echo-fade {
-  0% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
-}
 
 @media (hover: hover) and (pointer: fine) {
   * {
@@ -2040,43 +2039,39 @@ h1, h2, h3 {
 /* ---------- Faint outline (projects whose images are mostly black) ---------- */
 /* Switched on per project in admin ("Faint outline"); a 1px hairline just
    inside the edge of the thumbnail and of the images/videos on its page. */
-.project-card.has-outline .project-image img,
-.project-card.has-outline .project-image video,
 .project-media.has-outline img,
 .project-media.has-outline video {
   outline: 1px solid var(--rule-soft);
   outline-offset: -1px;
 }
+/* On gallery cards it sits on the frame (above the image) so it stays
+   put while the image zooms underneath it on hover. */
+.project-card.has-outline .project-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 0 1px var(--rule-soft);
+  pointer-events: none;
+}
 
-/* ---------- Gallery footer: back to top ---------- */
+/* ---------- Gallery footer: credit + back to top ---------- */
+/* Site credit in the bottom-left corner, "back to top" in the bottom-right,
+   on one row (the credit wraps first if a phone runs out of room). */
 .home-footer {
-  position: relative;
-  display: block;
-  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 24px;
+  /* Same gap as between gallery rows (64px; 32px on phones). */
+  margin-top: var(--gallery-row-gap);
   padding: 0;
 }
 .home-footer[hidden] { display: none; }
-/* Same straight, thin rule as the project pages' footer. */
-.home-footer::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background: var(--line);
-  pointer-events: none;
-}
+.home-credit,
 .to-top {
-  background: none;
-  border: none;
-  /* The button fills the whole footer (left-aligned text), so clicking
-     anywhere along the row goes back to top, like the project pages' footer. */
-  display: block;
-  width: 100%;
-  text-align: left;
-  /* Same space and line height as the project pages' NEXT PROJECT footer. */
-  padding: 18px 0 16px;
+  /* Same space above and below as the contact page's credit. */
+  padding: 18px 0 26px;
   line-height: 1.5;
   margin: 0;
   font-family: var(--font-body);
@@ -2084,17 +2079,31 @@ h1, h2, h3 {
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink);
-  opacity: 0.6;
+}
+.home-credit {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+}
+.to-top {
+  flex: 0 0 auto;
+  margin-left: auto;
+  background: none;
+  border: none;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--muted);
   cursor: pointer;
   transition: color 0.2s ease, opacity 0.2s ease;
 }
+.to-top[hidden] { display: none; }
 .to-top:hover,
 .to-top:focus-visible {
   color: var(--accent);
   opacity: 1;
 }
 @media (max-width: 600px) {
+  .home-credit,
   .to-top {
     font-size: 10px;
   }
@@ -2178,7 +2187,8 @@ h1, h2, h3 {
   }
   .project-list { padding-top: 30px; }
 
-  .home-footer .to-top { padding: 16px 0 16px; }
+  .home-footer .to-top,
+  .home-footer .home-credit { padding: 16px 0 26px; }
 }
 
 /* Typography refinements */
@@ -2207,6 +2217,7 @@ h1, h2, h3 {
     box-shadow: inset 0 0 0 0.75px var(--ink);
   }
   .project-media figcaption { font-size: 11px; }
-  .to-top { font-size: 10px; line-height: 18px; }
+  .to-top,
+  .home-credit { font-size: 10px; line-height: 18px; }
   .project-caption .summary { font-size: 10px; }
 }

@@ -231,6 +231,11 @@
     if (!thumb || !thumb.src) return null;
     var wrap = document.createElement("div");
     wrap.className = "project-image";
+    // Tight box around the image itself: clips the hover zoom so it
+    // stays inside the thumbnail's own edges.
+    var frame = document.createElement("div");
+    frame.className = "project-frame";
+    wrap.appendChild(frame);
 
     if (thumb.type === "video") {
       var video = document.createElement("video");
@@ -240,14 +245,14 @@
       video.loop = true;
       video.playsInline = true;
       video.preload = "metadata";
-      wrap.appendChild(video);
+      frame.appendChild(video);
       autoplayInView(video, wrap);
     } else {
       var img = document.createElement("img");
       img.src = thumb.src;
       img.alt = project.title || "";
       img.loading = "lazy";
-      wrap.appendChild(img);
+      frame.appendChild(img);
     }
     return wrap;
   }
@@ -1877,7 +1882,8 @@
     if (!card) return;
     var el = card.querySelector(".project-image img, .project-image video");
     if (!el) return;
-    var r = el.getBoundingClientRect();
+    // The frame, not the image: on hover the image is zoomed past its edges.
+    var r = (el.closest(".project-frame") || el).getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return;
     var id = decodeURIComponent((card.getAttribute("href") || "").replace(/^#p\//, ""));
     heroPending = {
@@ -2237,42 +2243,12 @@
      and the star itself now plays that precise-pointer role.) Only
      wired up on a real mouse/trackpad (matchMedia check below) — touch
      devices never get the mousemove listener at all, so there's no
-     risk of a ghost cursor flashing in from a tap. As it moves, it
-     drops short-lived clones of itself (the "echo" trail), spaced out
-     and kept brief so the trail stays light rather than crowding the
-     page — each one just fades and grows slightly before removing
-     itself. */
+     risk of a ghost cursor flashing in from a tap. No trail. */
   function setUpCustomCursor() {
     if (!els.cursorStar) return;
     if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     var star = els.cursorStar;
-
-    // Drops a fading clone of the star at (x, y). Sized to match
-    // whatever the live star's own size is right now (bigger while
-    // hovering something clickable), so the trail doesn't visibly
-    // change size out from under itself mid-hover.
-    function spawnEcho(x, y) {
-      var echo = star.cloneNode(true);
-      echo.removeAttribute("id");
-      echo.setAttribute("class", "cursor-echo");
-      var size = star.classList.contains("is-active") ? 36 : 20;
-      echo.style.width = size + "px";
-      echo.style.height = size + "px";
-      echo.style.left = x + "px";
-      echo.style.top = y + "px";
-      document.body.appendChild(echo);
-      echo.addEventListener("animationend", function () {
-        echo.remove();
-      });
-    }
-
-    var lastEchoX = null, lastEchoY = null, lastEchoAt = 0;
-    // Deliberately sparse — a wide gap and a longer time floor than a
-    // literal "every so often" trail would use, per feedback that the
-    // first pass left too much of a trail behind.
-    var ECHO_MIN_DIST = 28; // px the star must move before dropping another echo
-    var ECHO_MIN_INTERVAL = 150; // ms floor, so a very fast swipe doesn't flood the page
 
     document.addEventListener("mousemove", function (e) {
       var x = e.clientX;
@@ -2280,17 +2256,6 @@
       star.style.left = x + "px";
       star.style.top = y + "px";
       star.classList.add("is-visible");
-
-      var now = performance.now();
-      var dx = lastEchoX === null ? Infinity : x - lastEchoX;
-      var dy = lastEchoY === null ? Infinity : y - lastEchoY;
-      var movedEnough = dx * dx + dy * dy > ECHO_MIN_DIST * ECHO_MIN_DIST;
-      if (movedEnough && now - lastEchoAt > ECHO_MIN_INTERVAL) {
-        lastEchoAt = now;
-        lastEchoX = x;
-        lastEchoY = y;
-        spawnEcho(x, y);
-      }
     });
 
     document.addEventListener("mouseleave", function () {
@@ -2500,15 +2465,17 @@
   els.list.addEventListener("click", rememberHero, true);
 
   /* ---------- back to top (gallery footer) ----------
-     A quiet link at the very bottom of the gallery. It only shows when
-     the gallery is long enough to scroll. */
+     A quiet link in the bottom-right corner of the gallery, beside the
+     site credit (bottom left). The credit always shows; the link only
+     when the gallery is long enough to scroll. */
   if (els.toTop) {
     els.toTop.addEventListener("click", function () {
       window.scrollTo({ top: 0, left: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     });
     var updateToTop = function () {
       if (!els.homeFooter || els.home.hidden) return;
-      els.homeFooter.hidden = !(document.documentElement.scrollHeight > window.innerHeight * 1.25);
+      els.homeFooter.hidden = false;
+      els.toTop.hidden = !(document.documentElement.scrollHeight > window.innerHeight * 1.25);
     };
     if (window.ResizeObserver) new ResizeObserver(updateToTop).observe(els.home);
     window.addEventListener("resize", updateToTop);
