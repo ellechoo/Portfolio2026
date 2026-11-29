@@ -1,45 +1,29 @@
 /* ============================================
    PORTFOLIO — base styles
-   Black & white, Inter throughout.
+   White, navy and blue. Bricolage Grotesque for text, Doto for titles.
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@500;700&family=Unbounded:wght@600&family=Gaegu:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Doto:wght@400;900&family=Gaegu:wght@400;700&display=swap');
 
-/* Array (Frode Helland, via Fontshare — free for personal/commercial
-   use) — used for headings only (Semibold), see .project-sidebar h1 /
-   .next-project-title below, plus the nav name on the about page
-   (body.is-about .nav-center). Everything else stays Inter. */
-@font-face {
-  font-family: 'Array';
-  src: url('fonts/Array-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Array';
-  src: url('fonts/Array-Semibold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Array';
-  src: url('fonts/Array-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* Type: Bricolage Grotesque for all text (labels in uppercase, tracked
+   out), Doto (Black) for titles: project titles, the gallery card names
+   and the nav name on the about page. Gaegu stays on the about page's
+   handwritten notes and bubbles. */
 
 :root {
-  /* Dark theme: black page background, off-white ink, and a slightly
-     raised "surface" tone for cards/menus/placeholders so they read
-     as distinct from the page behind them. */
-  --bg: #000000;
-  --ink: #f2f2f2;
-  --surface: #1a1a1a;
-  --surface-hover: #262626;
-  --line: #303030;
+  /* Light theme: white page, deep navy ink, a softer navy for secondary
+     text, one bright blue accent, and a warm neutral "surface" tone for
+     media placeholders. */
+  --bg: #FFFFFF;
+  --ink: #1A1B4B;
+  --muted: #565B80;
+  --accent: #2F3FE0;
+  --surface: #EFEDE6;
+  --surface-hover: #E4E1D4;
+  --line: #1A1B4B;
+  --rule-soft: #D8D2C2;
+  --font-body: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Doto', 'Bricolage Grotesque', monospace;
   --max-width: 1600px;
   --gutter: 48px;
   --header-height: 64px;
@@ -85,7 +69,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   font-weight: 400;
   line-height: 1.5;
 }
@@ -144,7 +128,7 @@ button:focus-visible,
   --fade-len: 24px;
 }
 
-/* The bar: black, with its bottom edge fading out instead of ending in a hard
+/* The bar: white, with its bottom edge fading out instead of ending in a hard
    line, so content scrolling up under the nav melts away. It sits behind the
    nav (z-index -1 inside the header's own stacking context) and reaches past
    the header's bottom edge, so it adds no layout. Hidden on the about page,
@@ -159,21 +143,21 @@ button:focus-visible,
   z-index: -1;
   /* Eased (smoothstep) so it has no visible start or end line. */
   background: linear-gradient(to bottom,
-    rgba(0, 0, 0, 1.0) var(--fade-solid),
-    rgba(0, 0, 0, 0.9854) calc(var(--fade-solid) + var(--fade-len) * 0.0714),
-    rgba(0, 0, 0, 0.9446) calc(var(--fade-solid) + var(--fade-len) * 0.1429),
-    rgba(0, 0, 0, 0.8819) calc(var(--fade-solid) + var(--fade-len) * 0.2143),
-    rgba(0, 0, 0, 0.8017) calc(var(--fade-solid) + var(--fade-len) * 0.2857),
-    rgba(0, 0, 0, 0.7085) calc(var(--fade-solid) + var(--fade-len) * 0.3571),
-    rgba(0, 0, 0, 0.6064) calc(var(--fade-solid) + var(--fade-len) * 0.4286),
-    rgba(0, 0, 0, 0.5) calc(var(--fade-solid) + var(--fade-len) * 0.5),
-    rgba(0, 0, 0, 0.3936) calc(var(--fade-solid) + var(--fade-len) * 0.5714),
-    rgba(0, 0, 0, 0.2915) calc(var(--fade-solid) + var(--fade-len) * 0.6429),
-    rgba(0, 0, 0, 0.1983) calc(var(--fade-solid) + var(--fade-len) * 0.7143),
-    rgba(0, 0, 0, 0.1181) calc(var(--fade-solid) + var(--fade-len) * 0.7857),
-    rgba(0, 0, 0, 0.0554) calc(var(--fade-solid) + var(--fade-len) * 0.8571),
-    rgba(0, 0, 0, 0.0146) calc(var(--fade-solid) + var(--fade-len) * 0.9286),
-    rgba(0, 0, 0, 0.0) calc(var(--fade-solid) + var(--fade-len) * 1.0));
+    rgba(255, 255, 255, 1.0) var(--fade-solid),
+    rgba(255, 255, 255, 0.9854) calc(var(--fade-solid) + var(--fade-len) * 0.0714),
+    rgba(255, 255, 255, 0.9446) calc(var(--fade-solid) + var(--fade-len) * 0.1429),
+    rgba(255, 255, 255, 0.8819) calc(var(--fade-solid) + var(--fade-len) * 0.2143),
+    rgba(255, 255, 255, 0.8017) calc(var(--fade-solid) + var(--fade-len) * 0.2857),
+    rgba(255, 255, 255, 0.7085) calc(var(--fade-solid) + var(--fade-len) * 0.3571),
+    rgba(255, 255, 255, 0.6064) calc(var(--fade-solid) + var(--fade-len) * 0.4286),
+    rgba(255, 255, 255, 0.5) calc(var(--fade-solid) + var(--fade-len) * 0.5),
+    rgba(255, 255, 255, 0.3936) calc(var(--fade-solid) + var(--fade-len) * 0.5714),
+    rgba(255, 255, 255, 0.2915) calc(var(--fade-solid) + var(--fade-len) * 0.6429),
+    rgba(255, 255, 255, 0.1983) calc(var(--fade-solid) + var(--fade-len) * 0.7143),
+    rgba(255, 255, 255, 0.1181) calc(var(--fade-solid) + var(--fade-len) * 0.7857),
+    rgba(255, 255, 255, 0.0554) calc(var(--fade-solid) + var(--fade-len) * 0.8571),
+    rgba(255, 255, 255, 0.0146) calc(var(--fade-solid) + var(--fade-len) * 0.9286),
+    rgba(255, 255, 255, 0.0) calc(var(--fade-solid) + var(--fade-len) * 1.0));
   pointer-events: none;
 }
 body.is-about .site-header::before { display: none; }
@@ -198,13 +182,15 @@ body.is-about .site-header::before { display: none; }
 
 .site-header a,
 .site-header button.contact-toggle {
-  font-family: 'Unbounded', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);
   text-decoration: none;
 }
+.nav-name--small { font-weight: 600; }
 
 .nav-left { justify-self: start; }
 .nav-center { justify-self: center; }
@@ -236,24 +222,24 @@ body.is-about .site-header::before { display: none; }
   --nav-big-size: clamp(32px, 3.8vw, 48px);
   /* Vertical offset of the big copy's line box from the link's top so
      its capital letters start at the same height as About / Contact's
-     (measured: cap-top sits ~0.26em below the top of a line-height:1.1
-     Array line box; About's own caps sit ~6px below its box top). */
-  --nav-big-top: calc(6px - 0.26 * var(--nav-big-size));
+     (measured: cap-top sits ~0.205em below the top of a line-height:1.1
+     Doto line box; About's own caps sit ~6px below its box top). */
+  --nav-big-top: calc(6px - 0.205 * var(--nav-big-size));
 }
 .nav-name--big {
   position: absolute;
   left: 50%;
   top: var(--nav-big-top);
-  font-family: 'Array', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-display);
   font-size: var(--nav-big-size);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 900;
+  letter-spacing: 0;
   line-height: 1.1;
   opacity: 0;
   /* Shrunk to ~the small copy's size, scaling about its cap-top line
      so the two copies' tops stay glued together during the morph. */
   transform: translateX(-50%) scale(0.3);
-  transform-origin: 50% calc(0.26 * var(--nav-big-size));
+  transform-origin: 50% calc(0.205 * var(--nav-big-size));
   pointer-events: none;
 }
 body.is-about .nav-name--big {
@@ -282,7 +268,7 @@ body.is-about .nav-name--small {
   width: 15px;
   height: 15px;
   margin: -8px 0 0 6px;
-  background: hsl(212, 72%, 70%);
+  background: var(--accent);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.18 10.19 C11.71 9.08 9.70 8.10 10.75 2.70 A1.25 1.25 0 0 1 13.25 2.70 C14.30 8.10 12.29 9.08 13.82 10.19 C15.36 11.31 15.67 9.09 21.12 8.42 A1.25 1.25 0 0 1 21.90 10.80 C17.09 13.47 15.54 11.85 14.95 13.66 C14.36 15.46 16.56 15.07 18.89 20.06 A1.25 1.25 0 0 1 16.87 21.52 C12.84 17.77 13.90 15.80 12.00 15.80 C10.10 15.80 11.16 17.77 7.13 21.52 A1.25 1.25 0 0 1 5.11 20.06 C7.44 15.07 9.64 15.46 9.05 13.66 C8.46 11.85 6.91 13.47 2.10 10.80 A1.25 1.25 0 0 1 2.88 8.42 C8.33 9.09 8.64 11.31 10.18 10.19Z' stroke='black' stroke-width='0.9' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.18 10.19 C11.71 9.08 9.70 8.10 10.75 2.70 A1.25 1.25 0 0 1 13.25 2.70 C14.30 8.10 12.29 9.08 13.82 10.19 C15.36 11.31 15.67 9.09 21.12 8.42 A1.25 1.25 0 0 1 21.90 10.80 C17.09 13.47 15.54 11.85 14.95 13.66 C14.36 15.46 16.56 15.07 18.89 20.06 A1.25 1.25 0 0 1 16.87 21.52 C12.84 17.77 13.90 15.80 12.00 15.80 C10.10 15.80 11.16 17.77 7.13 21.52 A1.25 1.25 0 0 1 5.11 20.06 C7.44 15.07 9.64 15.46 9.05 13.66 C8.46 11.85 6.91 13.47 2.10 10.80 A1.25 1.25 0 0 1 2.88 8.42 C8.33 9.09 8.64 11.31 10.18 10.19Z' stroke='black' stroke-width='0.9' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   opacity: 0;
@@ -297,7 +283,7 @@ body.is-about .nav-name--small {
   width: 15px;
   height: 15px;
   margin: -8px 6px 0 0;
-  background: hsl(212, 72%, 70%);
+  background: var(--accent);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.18 10.19 C11.71 9.08 9.70 8.10 10.75 2.70 A1.25 1.25 0 0 1 13.25 2.70 C14.30 8.10 12.29 9.08 13.82 10.19 C15.36 11.31 15.67 9.09 21.12 8.42 A1.25 1.25 0 0 1 21.90 10.80 C17.09 13.47 15.54 11.85 14.95 13.66 C14.36 15.46 16.56 15.07 18.89 20.06 A1.25 1.25 0 0 1 16.87 21.52 C12.84 17.77 13.90 15.80 12.00 15.80 C10.10 15.80 11.16 17.77 7.13 21.52 A1.25 1.25 0 0 1 5.11 20.06 C7.44 15.07 9.64 15.46 9.05 13.66 C8.46 11.85 6.91 13.47 2.10 10.80 A1.25 1.25 0 0 1 2.88 8.42 C8.33 9.09 8.64 11.31 10.18 10.19Z' stroke='black' stroke-width='0.9' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.18 10.19 C11.71 9.08 9.70 8.10 10.75 2.70 A1.25 1.25 0 0 1 13.25 2.70 C14.30 8.10 12.29 9.08 13.82 10.19 C15.36 11.31 15.67 9.09 21.12 8.42 A1.25 1.25 0 0 1 21.90 10.80 C17.09 13.47 15.54 11.85 14.95 13.66 C14.36 15.46 16.56 15.07 18.89 20.06 A1.25 1.25 0 0 1 16.87 21.52 C12.84 17.77 13.90 15.80 12.00 15.80 C10.10 15.80 11.16 17.77 7.13 21.52 A1.25 1.25 0 0 1 5.11 20.06 C7.44 15.07 9.64 15.46 9.05 13.66 C8.46 11.85 6.91 13.47 2.10 10.80 A1.25 1.25 0 0 1 2.88 8.42 C8.33 9.09 8.64 11.31 10.18 10.19Z' stroke='black' stroke-width='0.9' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   pointer-events: none;
@@ -322,7 +308,7 @@ body.is-about .nav-name--small {
   border-radius: 999px;
   background: var(--ink);
   color: var(--bg, #fff);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
@@ -336,14 +322,14 @@ body.is-about .nav-name--small {
 }
 /* On the about page the star lives at ABOUT and the big name is wider
    than the link box, so start the note just past the big name's right
-   edge (it is ~4.98x the font size wide) and centre it on the big name. */
+   edge (it is ~5.4x the font size wide) and centre it on the big name. */
 /* About's star only ever shows on the about page, where its note is off,
    so the About note sits snug against the word instead. */
 .nav-left::before {
   left: calc(100% + 14px);
 }
 body.is-about .nav-center::before {
-  left: calc(50% + var(--nav-big-size) * 2.49 + 16px);
+  left: calc(50% + var(--nav-big-size) * 2.7 + 16px);
   top: calc(var(--nav-big-top) + var(--nav-big-size) * 0.55);
 }
 .nav-left[data-tip]:hover::before,
@@ -375,7 +361,7 @@ body.is-about .nav-center::before {
 .nav-right { justify-self: end; position: relative; display: flex; align-items: center; }
 
 /* Hover: the text turns the same light blue as the DATA VIZ filter pill
-   (the first category's hue in main.js: hsl(212, 72%, 70%)) instead of
+   (the first category's hue in main.js: var(--accent)) instead of
    getting an underline. */
 .site-header a,
 .site-header button.contact-toggle {
@@ -385,7 +371,7 @@ body.is-about .nav-center::before {
 .site-header a:focus-visible,
 .site-header button.contact-toggle:hover,
 .site-header button.contact-toggle:focus-visible {
-  color: hsl(212, 72%, 70%);
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -436,15 +422,15 @@ button.contact-toggle {
   display: flex;
 }
 
-/* Each link is its own white pill, same shape and type as the filter pills. */
+/* Each link is its own navy pill, same shape and type as the filter pills. */
 .contact-menu a {
   display: block;
-  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   white-space: nowrap;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 6px 14px;
   border-radius: 999px;
@@ -456,14 +442,14 @@ button.contact-toggle {
   transition: outline-color 0.15s ease;
   animation: contact-pill-in 0.25s cubic-bezier(0.25, 0.8, 0.3, 1) both;
 }
-.contact-menu a { --pill-color: #ffffff; }
+.contact-menu a { --pill-color: var(--ink); }
 .contact-menu a:nth-child(2) { animation-delay: 0.05s; }
-/* Hover: the same white ring the filter pills show (the text stays dark
+/* Hover: the same navy ring the filter pills show (the text stays dark
    — the header's blue-on-hover text colour would vanish on the fill). */
 .contact-menu a:hover,
 .contact-menu a:focus-visible {
   color: var(--bg);
-  outline-color: #ffffff;
+  outline-color: var(--ink);
   opacity: 1;
 }
 .contact-menu a[hidden] { display: none; }
@@ -499,15 +485,15 @@ button.contact-toggle {
    each pill drawing its own. Sized/positioned in JS (renderCategoryFilter)
    to sit just outside whichever pill is being hovered, and its left/top/
    width/height transitions are what make it glide from one to the next
-   instead of jumping. Stays white regardless of the pill's own color, and
+   instead of jumping. Stays navy regardless of the pill, and
    is fully separate from the colored .is-active ring below (a pill can
-   show both at once — its own colored "selected" ring, plus this white
+   show both at once — its own navy "selected" ring, plus this navy
    one while the mouse happens to be over it). */
 .pill-hover-ring {
   position: absolute;
   box-sizing: border-box;
   border-radius: 999px;
-  border: 1px solid #ffffff;
+  border: 1px solid var(--ink);
   opacity: 0;
   pointer-events: none;
   transition: left 0.18s ease, top 0.18s ease, width 0.18s ease, height 0.18s ease, opacity 0.15s ease;
@@ -519,17 +505,17 @@ button.contact-toggle {
    the two apart). The only thing that marks "selected" is the outer
    ring (outline), toggled on in .is-active below. */
 .pill {
-  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid var(--tag-color, var(--ink));
-  background: var(--tag-color, var(--ink));
-  color: var(--bg);
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
   cursor: pointer;
   transition: outline-color 0.15s ease;
   outline: 1px solid transparent;
@@ -537,7 +523,9 @@ button.contact-toggle {
 }
 
 .pill.is-active {
-  outline-color: #ffffff;
+  background: var(--ink);
+  color: var(--bg);
+  outline-color: var(--ink);
 }
 
 /* Small, read-only version of the same pill shape — used as the tag
@@ -549,8 +537,8 @@ button.contact-toggle {
   font-weight: 500;
   padding: 4px 11px;
   border-radius: 999px;
-  border: 1px solid var(--tag-color, var(--line));
-  color: var(--tag-color, var(--ink));
+  border: 1px solid currentColor;
+  color: var(--ink);
 }
 
 /* ---------- Home: project grid ---------- */
@@ -681,15 +669,16 @@ button.contact-toggle {
 
 .project-caption .name {
   display: block;
-  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
   /* All-caps only on the gallery cards (this class isn't used on the
      project detail page's own title, .project-sidebar h1) -- letter-
      spacing loosened from -0.01em since tight negative tracking reads
      cramped once the letters are capitals. */
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  text-transform: none;
+  letter-spacing: 0;
   /* One line at its natural width, unless that is wider than the screen.
      It only ever breaks between words (a single word is split only if it is
      wider than the whole card), so a title can't lose its last letter. */
@@ -702,10 +691,11 @@ button.contact-toggle {
    one-line blurb, not competing for attention. */
 .project-caption .summary {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 400;
-  margin-top: 4px;
-  opacity: 0.75;
+  line-height: 1.3;
+  margin-top: 6px;
+  color: var(--muted);
 }
 
 /* ---------- Project page ---------- */
@@ -728,7 +718,7 @@ button.contact-toggle {
 /* "back to work" turns the same light blue as the nav on hover. */
 .back-link:hover,
 .back-link:focus-visible {
-  color: hsl(212, 72%, 70%);
+  color: var(--accent);
 }
 
 .project-layout {
@@ -812,8 +802,8 @@ button.contact-toggle {
 .project-media figcaption {
   margin: 10px 0 0;
   font-size: 13px;
-  color: var(--ink);
-  opacity: 0.8; /* phones set their own, 0.55, below */
+  color: var(--muted);
+  opacity: 1; /* phones set their own, 0.85, below */
 }
 
 /* A phone-shaped video on its own: half the column, left-aligned, on wide
@@ -889,10 +879,10 @@ button.contact-toggle {
 }
 
 .project-sidebar h1 {
-  font-family: 'Array', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(32px, 3.8vw, 48px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 900;
+  letter-spacing: 0;
   line-height: 1.1;
   margin: 0 0 22px;
   /* Breaks only between words; a single word is split only if it is wider
@@ -932,13 +922,13 @@ button.contact-toggle {
   margin-top: 16px;
   font-size: 12px;
   font-weight: 400;
-  color: hsl(212, 72%, 70%);
+  color: var(--accent);
   transition: color 0.2s ease;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .project-link:hover,
-.project-link:focus-visible { color: hsl(212, 72%, 84%); }
+.project-link:focus-visible { color: var(--ink); }
 .project-link[hidden] { display: none; }
 
 @media (max-width: 900px) {
@@ -1041,7 +1031,7 @@ button.contact-toggle {
   .project-media figcaption {
     margin-top: 8px;
     font-size: 10px;
-    opacity: 0.55;
+    opacity: 0.85;
   }
 }
 
@@ -1085,18 +1075,18 @@ button.contact-toggle {
 
 .next-project-eyebrow {
   flex: 0 0 auto;
-  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   font-size: 12px;
   line-height: 1.5;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: inherit;
 }
 
 .next-project-title {
   flex: 1 1 auto;
-  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   min-width: 0;
   text-align: right;
   /* Same type as "NEXT PROJECT" beside it and the gallery's "BACK TO TOP":
@@ -1104,7 +1094,7 @@ button.contact-toggle {
   font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   line-height: 1.5;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1121,7 +1111,7 @@ button.contact-toggle {
    (the DATA VIZ hue) instead of underlining. The arrow stays put. */
 .next-project:hover,
 .next-project:focus-visible {
-  color: hsl(212, 72%, 70%);
+  color: var(--accent);
 }
 
 @media (max-width: 600px) {
@@ -1152,7 +1142,7 @@ button.contact-toggle {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(10, 10, 10, 0.92);
+  background: rgba(255, 255, 255, 0.96);
   align-items: center;
   justify-content: center;
 }
@@ -1224,7 +1214,7 @@ button.contact-toggle {
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -1252,10 +1242,8 @@ button.contact-toggle {
    this replaces the old dot-plus-separate-lagging-ring setup),
    replacing the native pointer on a real mouse/trackpad (see the
    (hover: hover) media query below); touch devices are left
-   completely alone. Uses mix-blend-mode: difference so it stays
-   visible whether it's sitting over the black page background or a
-   light thumbnail (e.g. Moon Tides' cream poster) without needing
-   separate light/dark styling. Position is driven by JS
+   completely alone. Drawn in the solid accent
+   blue, which reads on the white page and on the thumbnails. Position is driven by JS
    (setUpCustomCursor, main.js). Filled solid by default; .is-active
    (hovering anything clickable) grows it and switches it to an
    outline-only star, so the "this is clickable" state reads as a
@@ -1273,14 +1261,14 @@ button.contact-toggle {
   pointer-events: none;
   z-index: 1100;
   transform: translate(-50%, -50%);
-  mix-blend-mode: difference;
+  mix-blend-mode: normal;
   opacity: 0;
   transition: width 0.2s ease, height 0.2s ease, opacity 0.15s ease;
 }
 
 .cursor-star path {
-  fill: #ffffff;
-  stroke: #ffffff;
+  fill: var(--accent);
+  stroke: var(--accent);
   stroke-width: 0.5;
   stroke-linejoin: round;
 }
@@ -1313,13 +1301,13 @@ button.contact-toggle {
   pointer-events: none;
   z-index: 1090;
   overflow: visible;
-  mix-blend-mode: difference;
+  mix-blend-mode: normal;
   animation: cursor-echo-fade 1.3s ease-out forwards;
 }
 
 .cursor-echo path {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--accent);
   stroke-width: 1.1;
   stroke-linejoin: round;
 }
@@ -1344,7 +1332,7 @@ button.contact-toggle {
   /* Photo sits close under the nav name: ~24px below its letters (their
      bottoms are ~27px + 0.6em from the page top). The bio is now
      floating bubbles (see the bottom of this section), not in the flow. */
-  padding: calc(0.6 * var(--nav-big-size) - 13px) 0 0;
+  padding: calc(0.665 * var(--nav-big-size) - 13px) 0 0;
 }
 
 .about-layout {
@@ -1354,11 +1342,11 @@ button.contact-toggle {
   gap: 0;
 }
 
-/* Photo is exactly as wide as the nav name's letters (~4.906em wide in
-   Array), and shifted left a hair so its centre lines up with theirs. */
+/* Photo is exactly as wide as the nav name's letters (~5.29em wide in
+   Doto), and shifted left a hair so its centre lines up with theirs. */
 .about-left {
-  width: min(calc(var(--nav-big-size) * 4.906), 100%);
-  transform: translateX(calc(var(--nav-big-size) * -0.036));
+  width: min(calc(var(--nav-big-size) * 5.29), 100%);
+  transform: translateX(calc(var(--nav-big-size) * -0.05));
 }
 
 /* Phones: the photo sits in the exact middle of the screen (both ways)
@@ -1469,7 +1457,7 @@ body.is-about .site-header .contact-menu {
   inset: 0;
   z-index: 1;
   border-radius: 50%;
-  /* "Deep glass": a dark, tinted centre (translucent, so the photo still
+  /* Light glass: a pale, tinted centre (translucent, so the photo still
      shows through the lens) that brightens to a glowing rim in the bubble's
      own color. */
   background:
@@ -1478,9 +1466,9 @@ body.is-about .site-header .contact-menu {
       color-mix(in srgb, var(--bubble-ink, #8c8cf0) 22%, transparent) 58%,
       color-mix(in srgb, var(--bubble-ink, #8c8cf0) 55%, transparent) 88%,
       var(--bubble-ink, #8c8cf0) 100%),
-    linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6));
+    linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6));
   box-shadow:
-    inset 0 0 26px 6px color-mix(in srgb, var(--bubble-ink, #8c8cf0) 85%, black),
+    inset 0 0 26px 6px color-mix(in srgb, var(--bubble-ink, #8c8cf0) 85%, white),
     inset 0 0 2px 1px var(--bubble-ink, #8c8cf0);
 }
 /* Soft colored sheen, top-left and bottom-right, in place of a white highlight. */
@@ -1507,7 +1495,7 @@ body.is-about .site-header .contact-menu {
 
 .about-bubble.is-held {
   cursor: grabbing;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 10px 30px rgba(26, 27, 75, 0.25);
 }
 
 .about-bubble-text {
@@ -1605,7 +1593,7 @@ body.is-about .site-header .contact-menu {
   box-sizing: border-box;
   text-wrap: pretty; /* no one-word last lines where supported (main.js also guards it) */
   background: var(--note-color, #f6e58d);
-  color: #0f0f0f; /* near-black on light pastel for legibility */
+  color: var(--ink); /* navy on light pastel for legibility */
   /* Handwritten, like a real sticky note. Gaegu runs small for its
      point size, so it is set larger than the project-page body text
      (hyphenated ragging is the same, see .project-description). */
@@ -1617,7 +1605,7 @@ body.is-about .site-header .contact-menu {
   -webkit-hyphens: auto;
   hyphenate-limit-chars: 7 3 3;
   border-radius: 2px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 12px 26px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 1px 1px rgba(26, 27, 75, 0.15), 0 12px 26px rgba(26, 27, 75, 0.2);
   transform: rotate(var(--tilt, 0deg));
   pointer-events: auto;
   touch-action: none;
@@ -1642,7 +1630,7 @@ body.is-about .site-header .contact-menu {
 .about-note.is-dragging {
   cursor: grabbing;
   transform: rotate(var(--tilt, 0deg)) scale(1.03);
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.25), 0 20px 36px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 2px rgba(26, 27, 75, 0.15), 0 20px 36px rgba(26, 27, 75, 0.25);
 }
 
 /* ---------- About page: instructions ---------- */
@@ -1656,16 +1644,16 @@ body.is-about .site-header .contact-menu {
   margin: 0;
   padding: 10px 16px;
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--ink);
   color: var(--bg);
-  font-family: 'Poppins', 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: -0.01em;
   text-align: left;
   text-transform: none;
-  box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 22px -8px rgba(26, 27, 75, 0.45);
   transform-origin: 0 55%;
   opacity: 1;
   transition: opacity 0.5s ease;
@@ -1682,7 +1670,7 @@ body.is-about .site-header .contact-menu {
   width: 12px;
   height: 12px;
   border-radius: 2px;
-  background: #ffffff;
+  background: var(--ink);
   transform: rotate(45deg);
 }
 .about-hint.is-left {
@@ -1807,7 +1795,7 @@ body.is-about .site-header .contact-menu {
 
 /* ---------- Contact page (phones) ---------- */
 /* On a phone the Contact nav opens this simple page instead of a dropdown
-   (which would cover the filter pills). Same white pills as the dropdown. */
+   (which would cover the filter pills). Same navy pills as the dropdown. */
 #contact-view[hidden] { display: none; }
 .contact-page {
   display: flex;
@@ -1818,18 +1806,18 @@ body.is-about .site-header .contact-menu {
 }
 .contact-page a {
   display: block;
-  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   white-space: nowrap;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 9px 20px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--ink);
   color: var(--bg);
-  border: 1px solid #ffffff;
+  border: 1px solid var(--ink);
   outline: 1px solid transparent;
   outline-offset: 1.5px;
   transition: outline-color 0.15s ease;
@@ -1837,7 +1825,7 @@ body.is-about .site-header .contact-menu {
 }
 .contact-page a + a { animation-delay: 0.06s; }
 .contact-page a:hover,
-.contact-page a:focus-visible { color: var(--bg); outline-color: #ffffff; }
+.contact-page a:focus-visible { color: var(--bg); outline-color: var(--ink); }
 .contact-page a[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .contact-page a { animation: none; }
@@ -1877,22 +1865,22 @@ body.is-about .site-header .contact-menu {
 .contact-credit {
   margin: auto 0 0;
   padding: 18px 0 26px;
-  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.5;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  /* The pink of the PLAY filter button (HUE_END in main.js: hsl(285, 72%, 70%)). */
-  color: hsl(285, 72%, 70%);
+  /* Secondary navy, like the rest of the site's quieter text. */
+  color: var(--muted);
   opacity: 1;
   animation: contact-intro-in 0.45s ease both;
 }
 @media (max-width: 600px) {
   /* 10px, shrinking a little on narrow phones so the sentence stays on one
-     line (it is ~33.7 "px-per-10px" wide: (screen - 2 x 20px gutter) / 34). */
+     line (it is ~35.5 "px-per-10px" wide with the wider tracking: (screen - 2 x 20px gutter) / 36). */
   .contact-credit {
-    font-size: min(10px, calc((100vw - 40px) / 34));
+    font-size: min(10px, calc((100vw - 40px) / 36));
     white-space: nowrap;
   }
 }
@@ -1942,12 +1930,12 @@ body.is-about .site-header .contact-menu {
     font-size: 11.5px;
     padding: 5px 12px;
   }
-  .project-caption .name { font-size: 14px; }
+  .project-caption .name { font-size: 18px; }
   .project-tags .pill-tag {
     font-size: 9px;
     padding: 2px 7px;
   }
-  .project-caption .summary { font-size: 10px; margin-top: 5px; }
+  .project-caption .summary { font-size: 11px; margin-top: 5px; }
 }
 
 
@@ -1971,7 +1959,7 @@ h1, h2, h3 {
 .project-card.has-outline .project-image video,
 .project-media.has-outline img,
 .project-media.has-outline video {
-  outline: 1px solid rgba(255, 255, 255, 0.14);
+  outline: 1px solid var(--rule-soft);
   outline-offset: -1px;
 }
 
@@ -2006,10 +1994,10 @@ h1, h2, h3 {
   padding: 18px 0 16px;
   line-height: 1.5;
   margin: 0;
-  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink);
   opacity: 0.6;
@@ -2018,7 +2006,7 @@ h1, h2, h3 {
 }
 .to-top:hover,
 .to-top:focus-visible {
-  color: hsl(212, 72%, 70%);
+  color: var(--accent);
   opacity: 1;
 }
 @media (max-width: 600px) {
@@ -2065,7 +2053,7 @@ h1, h2, h3 {
   }
   .site-header a[aria-current="page"],
   .site-header .nav-right[aria-current="page"] .contact-toggle {
-    color: hsl(212, 72%, 70%);
+    color: var(--accent);
   }
 
   /* ELLE CHOO stays the same size and font on the about page here, so
@@ -2109,15 +2097,15 @@ h1, h2, h3 {
 }
 
 /* Typography refinements */
-:root { --ink-body: #d6d6d6; }
+:root { --ink-body: var(--muted); }
 .project-caption .summary,
 .project-media figcaption { color: var(--ink-body); }
-/* Contact page text: pure white, full opacity. */
-.contact-intro { color: #ffffff; opacity: 1; }
-/* Project page body text: pure white, full opacity. */
-.project-description { color: #ffffff; opacity: 1; }
+/* Contact page text: full navy, full opacity. */
+.contact-intro { color: var(--ink); opacity: 1; }
+/* Project page body text: full navy, full opacity. */
+.project-description { color: var(--ink); opacity: 1; }
 .site-header a,
-.site-header button.contact-toggle { letter-spacing: 0.04em; }
+.site-header button.contact-toggle { letter-spacing: 0.08em; }
 .to-top,
 .next-project-eyebrow,
 .next-project-title { letter-spacing: 0.06em; }
@@ -2131,7 +2119,7 @@ h1, h2, h3 {
     font-size: 8px;
     padding: 3.6px 9px 2.8px;
     border: 0;
-    box-shadow: inset 0 0 0 0.75px var(--tag-color, var(--line));
+    box-shadow: inset 0 0 0 0.75px var(--ink);
   }
   .project-media figcaption { font-size: 11px; }
   .to-top { font-size: 10px; line-height: 18px; }

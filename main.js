@@ -14,7 +14,7 @@
   // Warm up the About page's fonts early so the bubbles and notes are measured
   // with the real letterforms rather than a fallback font.
   if (document.fonts && document.fonts.load) {
-    ["700 16px Poppins", "400 18px Gaegu"].forEach(function (f) {
+    ["900 24px Doto", "500 13px 'Bricolage Grotesque'", "400 18px Gaegu"].forEach(function (f) {
       document.fonts.load(f).catch(function () {});
     });
   }
@@ -94,11 +94,9 @@
     if (idx === -1) idx = 0;
     var n = cats.length;
     var hue = n <= 1 ? (HUE_START + HUE_END) / 2 : HUE_START + (HUE_END - HUE_START) * (idx / (n - 1));
-    // Softer than a fully saturated color, so filled pills stay light
-    // enough for the dark text to read clearly and outlined tags stay
-    // light enough to pop against the black background — but not so
-    // washed out that the hues lose their punch.
-    return "hsl(" + Math.round(hue) + ", 72%, 70%)";
+    // Mid-tone so it reads clearly against the white page (used for the
+    // droplets when a card pops; the pills themselves are navy in CSS).
+    return "hsl(" + Math.round(hue) + ", 72%, 56%)";
   }
 
   // Most recent year first; a missing/non-numeric year sorts last
@@ -907,9 +905,9 @@
     var bodies = els2.map(function (el, i) {
       var n = els2.length;
       var hue = n <= 1 ? (HUE_START + HUE_END) / 2 : HUE_START + (HUE_END - HUE_START) * (i / (n - 1));
-      el.style.setProperty("--bubble-color", "hsla(" + Math.round(hue) + ", 72%, 70%, 0.72)");
+      el.style.setProperty("--bubble-color", "hsla(" + Math.round(hue) + ", 72%, 58%, 0.72)");
       // The text is the same color as the bubble, but fully opaque.
-      el.style.setProperty("--bubble-ink", "hsl(" + Math.round(hue) + ", 72%, 70%)");
+      el.style.setProperty("--bubble-ink", "hsl(" + Math.round(hue) + ", 72%, 50%)");
       var textEl = el.firstChild;
       // Split the paragraph into words made of one inline-block span per
       // letter, so each letter can be bent individually (warpBubble). The
@@ -1187,7 +1185,7 @@
       x.fillRect(0, 0, w, h);
       var cs = getComputedStyle(note);
       x.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-      x.fillStyle = "#0f0f0f";
+      x.fillStyle = "#1A1B4B";
       x.textBaseline = "alphabetic";
       var asc = x.measureText("Hg").fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.95;
       // A hyphenated word wraps across lines, so one span has several line
@@ -1265,7 +1263,7 @@
       // 1) paint the backdrop under the bubble
       if (patchCanvas.width !== n) { patchCanvas.width = n; patchCanvas.height = n; }
       patchCtx.setTransform(1, 0, 0, 1, 0, 0);
-      patchCtx.fillStyle = "#000";
+      patchCtx.fillStyle = "#FFFFFF";
       patchCtx.fillRect(0, 0, n, n);
       patchCtx.setTransform(S, 0, 0, S, -bl * S, -bt * S);
       if (usePhoto) patchCtx.drawImage(photo.canvas, photo.left, photo.top, photo.cssW, photo.cssH);
