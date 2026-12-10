@@ -14,7 +14,7 @@
   // Warm up the About page's fonts early so the bubbles and notes are measured
   // with the real letterforms rather than a fallback font.
   if (document.fonts && document.fonts.load) {
-    ["900 24px Doto", "500 13px 'Bricolage Grotesque'", "400 18px Gaegu"].forEach(function (f) {
+    ["600 24px 'Overused Grotesk'", "500 13px 'Overused Grotesk'", "400 15px 'Overused Grotesk'"].forEach(function (f) {
       document.fonts.load(f).catch(function () {});
     });
   }
@@ -910,9 +910,8 @@
     var bodies = els2.map(function (el, i) {
       var n = els2.length;
       var hue = n <= 1 ? (HUE_START + HUE_END) / 2 : HUE_START + (HUE_END - HUE_START) * (i / (n - 1));
-      el.style.setProperty("--bubble-color", "hsla(" + Math.round(hue) + ", 72%, 58%, 0.72)");
-      // The text is the same color as the bubble, but fully opaque.
-      el.style.setProperty("--bubble-ink", "hsl(" + Math.round(hue) + ", 72%, 50%)");
+      // All bubbles are the accent blue (also used for their pop droplets).
+      el.style.setProperty("--bubble-color", "var(--accent)");
       var textEl = el.firstChild;
       // Split the paragraph into words made of one inline-block span per
       // letter, so each letter can be bent individually (warpBubble). The
@@ -942,9 +941,10 @@
       return { el: el, hue: hue, text: fullText, short: el.getAttribute("data-short") || "", glyphs: glyphs, canvas: lensCanvas, ctx: null, imgData: null, lut: null, lensOn: false, textEl: textEl, chars: fullText.length, x: 0, y: 0, vx: 0, vy: 0, r: 40, m: 1600, cruise: 26 + Math.random() * 16, tx: 0, ty: 0, pvx: 0, pvy: 0 };
     });
 
-    // Pick the largest font (so bubble diameters follow) at which all the
-    // bubbles together fit in COVERAGE of the window, then size each bubble
-    // to its text and shrink its font if the text still overflows.
+    // Pick the largest base font (bubble diameters follow it) at which all
+    // the bubbles together fit in COVERAGE of the window, then give each
+    // bubble the largest font its own text fits at, so the text size varies
+    // with the bubble's size and how much it says.
     function sizeBubbles() {
       var f, total;
       for (f = MAX_FONT; f >= MIN_FONT; f -= 0.5) {
@@ -963,8 +963,8 @@
         b.textEl.style.width = box + "px";
         b.textEl.style.lineHeight = "";
         // Largest font whose text block still fits the box's height
-        // (binary search; short paragraphs may grow up to 1.9x the shared size)...
-        var lo = 7.5, hi = f * 1.9;
+        // (binary search; short paragraphs may grow up to 3.2x the base size)...
+        var lo = 7.5, hi = f * 3.2;
         for (var it = 0; it < 12; it++) {
           var mid = (lo + hi) / 2;
           b.textEl.style.fontSize = mid + "px";
@@ -1042,9 +1042,27 @@
         tangent: (u / rho / LENS_REACH) * LENS_FIT
       };
     }
+    // Bubble sizes: each bubble gets its own size factor (SIZE_MIN..SIZE_MAX),
+    // half from how much text it holds (more text, bigger) and half chance,
+    // so every visit has a real mix of big and small bubbles. Text grows
+    // the bubble only gently (SIZE_EXP), so the text size inside varies too:
+    // a big bubble with a short paragraph gets big type, a small bubble with
+    // a long one gets small type.
+    var SIZE_EXP = 0.25;
+    var SIZE_MIN = 0.6, SIZE_MAX = 1.55;
+    var avgChars = bodies.reduce(function (s, b) { return s + b.chars; }, 0) / Math.max(1, bodies.length);
+    (function () {
+      var byLen = bodies.slice().sort(function (a, b) { return a.chars - b.chars; });
+      var n = byLen.length;
+      byLen.forEach(function (b, i) {
+        var rank = n <= 1 ? 0.5 : i / (n - 1);
+        var mix = 0.5 * rank + 0.5 * Math.random();
+        b.sizeK = SIZE_MIN + (SIZE_MAX - SIZE_MIN) * mix;
+      });
+    })();
     function diameterFor(b, f) {
-      var textArea = b.chars * 0.72 * f * 1.4 * f * 1.15; // 0.72em: average width of a bold all-caps letter
-      var d = Math.sqrt(textArea) / INNER;
+      var textArea = avgChars * 0.72 * f * 1.4 * f * 1.15; // 0.72em: average width of a bold all-caps letter
+      var d = Math.sqrt(textArea) / INNER * Math.pow(b.chars / avgChars, SIZE_EXP) * (b.sizeK || 1);
       d = Math.max(d, 5.5 * f, 88); // short paragraphs still get a bubble you can grab
       return Math.min(d, Math.min(W, H) * 0.85);
     }
@@ -1190,7 +1208,7 @@
       x.fillRect(0, 0, w, h);
       var cs = getComputedStyle(note);
       x.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-      x.fillStyle = "#1A1B4B";
+      x.fillStyle = "#FFFFFF";
       x.textBaseline = "alphabetic";
       var asc = x.measureText("Hg").fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.95;
       // A hyphenated word wraps across lines, so one span has several line
@@ -1549,7 +1567,10 @@
         sp.textContent = word;
         note.appendChild(sp);
       });
-      note.style.setProperty("--note-color", "hsl(" + Math.round(b.hue) + ", 100%, 81%)");
+      // Every note is the site's accent blue (read from CSS so the lens
+      // bitmap and the connecting line can use a real colour value).
+      var noteBlue = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2573fb";
+      note.style.setProperty("--note-color", noteBlue);
       var tiltDeg = (Math.random() - 0.5) * 6;
       note._tilt = tiltDeg * Math.PI / 180;
       note.style.setProperty("--tilt", tiltDeg.toFixed(1) + "deg");
