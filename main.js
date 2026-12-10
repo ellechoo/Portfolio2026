@@ -680,7 +680,7 @@
       void hoverRing.offsetWidth; // start from the old spot
       hoverRing.style.transition = "";
       placeRing(ringRect(sel));
-      setTimeout(function () { hoverRing.style.opacity = "0"; }, 420);
+      setTimeout(function () { hoverRing.style.opacity = "0"; }, 220);
     }
     slideRingNext = false;
     lastPillRing = sel ? ringRect(sel) : null;
