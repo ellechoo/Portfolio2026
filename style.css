@@ -2244,7 +2244,9 @@ h1, h2, h3 {
   .pill {
     flex: 0 0 auto;
     font-size: var(--pf);
-    padding: calc(var(--pf) * 0.46) calc(var(--pf) * 1.08);
+    /* Text nudged ~1px down (more padding on top, less below, same height)
+       so it sits optically centred in the pill. */
+    padding: calc(var(--pf) * 0.46 + 0.6px) calc(var(--pf) * 1.08) calc(var(--pf) * 0.46 - 0.6px);
   }
   .project-list { padding-top: 30px; }
 

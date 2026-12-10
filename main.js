@@ -80,6 +80,10 @@
   // multi-select — lives at module scope (not reset per render) so it
   // survives clicking into a project and back.
   var activeCategory = null;
+  // Touch screens: where the selected filter pill was before a tap, so the
+  // ring can slide from it to the newly tapped pill (renderCategoryFilter).
+  var lastPillRing = null;
+  var slideRingNext = false;
 
   // Every category pill / tag gets its own color, spread across a
   // cool-toned range (green -> blue -> violet) by the category's
@@ -621,6 +625,7 @@
     });
 
     var allPill = makePill("All", activeCategory === null, "var(--ink)", function () {
+      slideRingNext = true;
       activeCategory = null;
       renderCategoryFilter();
       applyCategoryFilter(true);
@@ -631,6 +636,7 @@
     categories.forEach(function (cat) {
       var isActive = activeCategory === cat;
       var pill = makePill(cat, isActive, categoryColor(cat), function () {
+        slideRingNext = true;
         activeCategory = isActive ? null : cat;
         renderCategoryFilter();
         applyCategoryFilter(true);
@@ -649,6 +655,35 @@
         bar.scrollLeft = sel.offsetLeft + sel.offsetWidth + pad - bar.clientWidth;
       }
     }
+
+    // Touch screens have no hover, so after a tap the ring glides from the
+    // previously selected pill to the new one instead, then fades out
+    // (the selected pill keeps its own ring).
+    var RING_OFF = parseFloat(getComputedStyle(bar).getPropertyValue("--ring-off")) || 2.5;
+    function ringRect(pill) {
+      return {
+        left: pill.offsetLeft - RING_OFF, top: pill.offsetTop - RING_OFF,
+        width: pill.offsetWidth + RING_OFF * 2, height: pill.offsetHeight + RING_OFF * 2
+      };
+    }
+    function placeRing(r) {
+      hoverRing.style.left = r.left + "px";
+      hoverRing.style.top = r.top + "px";
+      hoverRing.style.width = r.width + "px";
+      hoverRing.style.height = r.height + "px";
+    }
+    var noHover = !(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+    if (noHover && sel && slideRingNext && lastPillRing && !prefersReducedMotion()) {
+      hoverRing.style.transition = "none";
+      placeRing(lastPillRing);
+      hoverRing.style.opacity = "1";
+      void hoverRing.offsetWidth; // start from the old spot
+      hoverRing.style.transition = "";
+      placeRing(ringRect(sel));
+      setTimeout(function () { hoverRing.style.opacity = "0"; }, 420);
+    }
+    slideRingNext = false;
+    lastPillRing = sel ? ringRect(sel) : null;
   }
 
   function makePill(label, isActive, color, onClick) {
