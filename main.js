@@ -2357,6 +2357,256 @@
 
   var leaveTimer = 0;
 
+  /* ---------- Gallery, about + contact: background fish ----------
+     A little school of pixel fish swims behind the gallery, about and
+     contact pages. Each time one of those pages is opened (or reloaded)
+     the school starts over with one fish swimming in from a random edge;
+     another joins for every 30 seconds spent on that page (up to 10),
+     each with its own shape. Every fish wanders, turns gently, darts away
+     from the mouse, and if chased past an edge hides off-screen until the
+     mouse moves away. With reduced motion they just sit still. */
+  function setUpFish() {
+    var layer = document.getElementById("bg-fishes");
+    if (!layer) return;
+    var reduce = prefersReducedMotion();
+    var MAX_FISH = 10;
+    var NEW_FISH_EVERY = 30; // seconds on the page per extra fish
+    var PX = 2;              // screen pixels per sprite pixel
+    // Each shape faces right; "X" is a filled pixel, "o" the eye hole.
+    var FISH_SHAPES = [
+      // classic
+      [".....XXXX...", "X...XXXXXX..", "XX.XXXXXXoX.", "XXXXXXXXXXXX", "XX.XXXXXXXX.", "X...XXXXXX..", ".....XXXX..."],
+      // slim
+      [".......XXXXX....", "XX..XXXXXXXXXX..", ".XXXXXXXXXXXoXX.", "XX..XXXXXXXXXX..", ".......XXXXX...."],
+      // angel
+      [".....X.....", "....XXX....", "...XXXX....", "X.XXXXXX...", "XXXXXXXXX..", ".XXXXXXXoX.", "XXXXXXXXXXX", "X.XXXXXXX..", "...XXXX....", "....XXX....", ".....X....."],
+      // puffer
+      ["...X.X.X...", "....XXX....", "X.XXXXXXX..", "XXXXXXXXoX.", ".XXXXXXXXXX", "XXXXXXXXXX.", "X.XXXXXXX..", "....XXX....", "...X.X.X..."],
+      // minnow
+      ["...XXXX..", "X.XXXXXoX", "XXXXXXXXX", "X.XXXXXX.", "...XXX..."],
+      // shark
+      ["X.......X......", "XX.....XX......", ".XX..XXXXXXX...", "..XXXXXXXXXoXX.", ".XXXXXXXXXXXXXX", "XX...XXXXXXX...", "X.....X........"],
+      // goldfish
+      ["XX.....XXX...", "XXX..XXXXXX..", ".XXXXXXXXXoX.", "..XXXXXXXXXXX", ".XXXXXXXXXXX.", "XXX..XXXXXX..", "XX.....XXX..."],
+      // angler
+      ["...........XX", "..........X..", "....XXXXXXX..", "X..XXXXXXXXX.", "XXXXXXXXXoXX.", "XXXXXXXXXXXXX", "X..XXXXXXX.X.", "....XXXXX...."],
+      // boxfish
+      ["...XXXXXXX..", "X..XXXXXXXX.", "XXXXXXXXXoX.", "XXXXXXXXXXXX", "XXXXXXXXXXX.", "X..XXXXXXXX.", "...XXXXXXX.."],
+      // swordfish
+      ["........XX.......", "X....XXXXXXX.....", "XXXXXXXXXXoXXXXXX", "X....XXXXXXX.....", "........XX......."]
+    ];
+    // The first fish is always the classic; the rest join in random order
+    // (reshuffled for every page).
+    var order = [0];
+    function shuffleOrder() {
+      order = [0];
+      var rest = [];
+      for (var si = 1; si < FISH_SHAPES.length; si++) rest.push(si);
+      while (rest.length) order.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+    }
+    shuffleOrder();
+
+    var W = window.innerWidth, H = window.innerHeight;
+    var mx = -1e4, my = -1e4;
+    var school = [];
+    var shownView = null;
+    var pageTime = 0; // seconds spent on the current page
+    var last = 0;
+    var SVGNS = "http://www.w3.org/2000/svg";
+
+    document.addEventListener("mousemove", function (e) { mx = e.clientX; my = e.clientY; });
+    document.addEventListener("mouseleave", function () { mx = my = -1e4; });
+
+    function buildSprite(map) {
+      var cols = map[0].length, rows = map.length;
+      var el = document.createElement("div");
+      el.className = "bg-fish";
+      el.style.width = cols * PX + "px";
+      el.style.height = rows * PX + "px";
+      el.style.margin = (-rows * PX / 2) + "px 0 0 " + (-cols * PX / 2) + "px";
+      var svg = document.createElementNS(SVGNS, "svg");
+      svg.setAttribute("viewBox", "0 0 " + cols + " " + rows);
+      svg.setAttribute("shape-rendering", "crispEdges");
+      map.forEach(function (row, r) {
+        for (var c = 0; c < cols;) {
+          if (row.charAt(c) !== "X") { c++; continue; }
+          var s = c;
+          while (c < cols && row.charAt(c) === "X") c++;
+          var rect = document.createElementNS(SVGNS, "rect");
+          rect.setAttribute("x", s);
+          rect.setAttribute("y", r);
+          rect.setAttribute("width", c - s);
+          rect.setAttribute("height", 1);
+          svg.appendChild(rect);
+        }
+      });
+      el.appendChild(svg);
+      return el;
+    }
+
+    function addFish() {
+      var map = FISH_SHAPES[order[school.length % order.length]];
+      var f = {
+        el: buildSprite(map),
+        x: 0, y: 0, heading: 0, turn: 0, speed: 30, cruise: 30, facing: 1,
+        entering: false, enterX: 0, enterY: 0,
+        hiding: false, hideX: 0, hideY: 0, hideSince: 0, lastFlee: -1e9,
+        calm: 22 + Math.random() * 20 // each fish has its own easy pace
+      };
+      layer.appendChild(f.el);
+      school.push(f);
+      enterFromEdge(f);
+      return f;
+    }
+
+    // Start just outside a random edge of the window, aimed at a random
+    // spot well inside it.
+    function enterFromEdge(f) {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      f.enterX = W * (0.15 + Math.random() * 0.7);
+      f.enterY = H * (0.25 + Math.random() * 0.55);
+      f.hiding = false;
+      if (reduce) { f.x = f.enterX; f.y = f.enterY; f.entering = false; draw(f); return; }
+      var side = Math.floor(Math.random() * 4); // 0 left, 1 right, 2 top, 3 bottom
+      var off = 40;
+      if (side === 0) { f.x = -off; f.y = H * (0.2 + Math.random() * 0.6); }
+      else if (side === 1) { f.x = W + off; f.y = H * (0.2 + Math.random() * 0.6); }
+      else if (side === 2) { f.x = W * (0.1 + Math.random() * 0.8); f.y = -off; }
+      else { f.x = W * (0.1 + Math.random() * 0.8); f.y = H + off; }
+      f.heading = Math.atan2(f.enterY - f.y, f.enterX - f.x);
+      f.facing = Math.cos(f.heading) < 0 ? -1 : 1;
+      f.turn = 0;
+      f.speed = f.cruise = 42;
+      f.entering = true;
+    }
+
+    // Swim back in from wherever it is waiting off-screen.
+    function comeBack(f) {
+      f.enterX = W * (0.2 + Math.random() * 0.6);
+      f.enterY = H * (0.3 + Math.random() * 0.45);
+      f.heading = Math.atan2(f.enterY - f.y, f.enterX - f.x);
+      f.turn = 0;
+      f.speed = f.cruise = 36;
+      f.entering = true;
+      f.hiding = false;
+    }
+
+    function draw(f) {
+      // Whole-pixel positions keep the sprite's edges crisp; it never tilts,
+      // it only flips to face the way it swims.
+      f.el.style.transform = "translate3d(" + Math.round(f.x) + "px," + Math.round(f.y) + "px,0) scaleX(" + f.facing.toFixed(3) + ")";
+    }
+
+    function step(f, t, dt) {
+      if (f.hiding) {
+        var hdx = mx - f.hideX, hdy = my - f.hideY;
+        if (t - f.hideSince > 900 && hdx * hdx + hdy * hdy > 260 * 260) comeBack(f);
+        else return;
+      }
+
+      // Wander: the turning speed drifts randomly and relaxes back to 0.
+      f.turn += (Math.random() - 0.5) * 3 * dt;
+      f.turn *= Math.pow(0.4, dt);
+      f.turn = Math.max(-0.7, Math.min(0.7, f.turn));
+      if (Math.random() < 0.3 * dt) f.cruise = f.calm * (0.7 + Math.random() * 0.7);
+
+      var margin = 70, steer = 0;
+      var toward = Math.atan2(H * 0.55 - f.y, W / 2 - f.x);
+      if (f.entering) {
+        toward = Math.atan2(f.enterY - f.y, f.enterX - f.x);
+        steer = 3;
+        f.turn = 0;
+        if (f.x > margin && f.x < W - margin && f.y > margin + 40 && f.y < H - margin) f.entering = false;
+      } else if (f.x < margin || f.x > W - margin || f.y < margin + 40 || f.y > H - margin) steer = 1.6;
+
+      // Dart away from the mouse.
+      var dx = f.x - mx, dy = f.y - my, dm = Math.sqrt(dx * dx + dy * dy);
+      var away = null;
+      if (dm < 110) { away = Math.atan2(dy, dx); f.cruise = 110; f.lastFlee = t; }
+
+      // Keep a little room from the other fish.
+      if (away === null && !f.entering) {
+        school.forEach(function (o) {
+          if (o === f || o.hiding) return;
+          var ox = f.x - o.x, oy = f.y - o.y, od = ox * ox + oy * oy;
+          if (od < 45 * 45 && od > 0.01) {
+            var diffO = Math.atan2(Math.sin(Math.atan2(oy, ox) - f.heading), Math.cos(Math.atan2(oy, ox) - f.heading));
+            f.heading += diffO * Math.min(1, 1.2 * dt);
+          }
+        });
+      }
+
+      var want = away !== null ? away : (steer ? toward : null);
+      if (want !== null) {
+        var diff = Math.atan2(Math.sin(want - f.heading), Math.cos(want - f.heading));
+        f.heading += diff * Math.min(1, (away !== null ? 6 : steer) * dt);
+      }
+      f.heading += f.turn * dt;
+      // Fish mostly swim level: ease the heading away from steep climbs/dives.
+      var vy = Math.sin(f.heading), vx = Math.cos(f.heading);
+      if (Math.abs(vy) > 0.6 && away === null && !f.entering) {
+        f.heading = Math.atan2(vy * (1 - 1.5 * dt), vx);
+      }
+
+      f.speed += (f.cruise - f.speed) * Math.min(1, 2 * dt);
+      if (away === null && f.cruise > 60) f.cruise = f.calm; // calm down after a dart
+      f.x += Math.cos(f.heading) * f.speed * dt;
+      f.y += Math.sin(f.heading) * f.speed * dt;
+
+      // Only a chase can push a fish off-screen; otherwise it stays inside.
+      if (!f.entering && t - f.lastFlee > 600) {
+        f.x = Math.max(10, Math.min(W - 10, f.x));
+        f.y = Math.max(10, Math.min(H - 10, f.y));
+      }
+      // Out past an edge after being chased: hide just out of sight.
+      if (!f.entering && (f.x < -14 || f.x > W + 14 || f.y < -10 || f.y > H + 10)) {
+        f.hiding = true;
+        f.hideSince = t;
+        f.hideX = Math.max(0, Math.min(W, f.x));
+        f.hideY = Math.max(0, Math.min(H, f.y));
+        if (f.x < 0) f.x = -40; else if (f.x > W) f.x = W + 40;
+        if (f.y < 0) f.y = -30; else if (f.y > H) f.y = H + 30;
+      }
+
+      var targetFacing = Math.cos(f.heading) < 0 ? -1 : 1;
+      f.facing += (targetFacing - f.facing) * Math.min(1, 7 * dt);
+      if (Math.abs(f.facing) < 0.08) f.facing = targetFacing * 0.08; // never quite zero
+      draw(f);
+    }
+
+    function frame(t) {
+      requestAnimationFrame(frame);
+      var view = document.hidden ? null :
+        !els.home.hidden ? "home" :
+        !els.about.hidden ? "about" :
+        (els.contact && !els.contact.hidden) ? "contact" : null;
+      if (view && view !== shownView) {
+        // A page was opened: start the school over with one fish.
+        school.forEach(function (f) { f.el.remove(); });
+        school = [];
+        pageTime = 0;
+        shuffleOrder();
+        addFish();
+      }
+      if (view || !document.hidden) shownView = view;
+      layer.classList.toggle("is-on", !!view);
+      if (!view) { last = 0; return; }
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      W = window.innerWidth;
+      H = window.innerHeight;
+
+      // A new fish for every NEW_FISH_EVERY seconds on this page.
+      pageTime += dt;
+      if (school.length < MAX_FISH && pageTime >= school.length * NEW_FISH_EVERY) addFish();
+
+      if (reduce) return;
+      school.forEach(function (f) { step(f, t, dt); });
+    }
+    requestAnimationFrame(frame);
+  }
+
   function prefersReducedMotion() {
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
@@ -2549,6 +2799,7 @@
   renderChrome();
   setUpLightbox();
   setUpCustomCursor();
+  setUpFish();
   window.addEventListener("hashchange", route);
 
   // Re-run the paired-media-row sizing math (layoutMediaRows, above)

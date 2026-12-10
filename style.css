@@ -496,6 +496,34 @@ button.contact-toggle {
   font-size: 15px;
 }
 
+/* ---------- Gallery, about + contact: background fish ---------- */
+/* Pixel fish swimming around behind everything on the gallery, about and contact
+   pages. Each fish's size, position and facing come from setUpFish
+   (main.js); the layer never takes the pointer, and z-index -1 keeps the
+   fish under the thumbnails and text. */
+.bg-fishes {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.bg-fishes.is-on { opacity: 0.9; }
+.bg-fish {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.bg-fish svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* A pale tint of the light blue (--muted mixed 35/65 with white). */
+  fill: color-mix(in srgb, var(--muted) 35%, white);
+}
+
 /* ---------- Home: intro ---------- */
 /* "Elle Choo is ..." with the last words swapping in place. Every phrase
    sits on top of the others (absolutely positioned) and takes its turn
@@ -643,7 +671,7 @@ button.contact-toggle {
   padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid var(--ink);
-  background: transparent;
+  background: var(--bg); /* white, so nothing (like the fish) shows through */
   color: var(--ink);
   cursor: pointer;
   transition: outline-color 0.15s ease;
@@ -1761,7 +1789,7 @@ body.is-about .site-header .contact-menu {
   margin: 0;
   padding: 10px 16px;
   border-radius: 18px;
-  background: var(--ink);
+  background: var(--accent);
   color: var(--bg);
   font-family: var(--font-body);
   font-size: 13px;
@@ -1787,7 +1815,7 @@ body.is-about .site-header .contact-menu {
   width: 12px;
   height: 12px;
   border-radius: 2px;
-  background: var(--ink);
+  background: var(--accent);
   transform: rotate(45deg);
 }
 .about-hint.is-left {
