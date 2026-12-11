@@ -2272,6 +2272,26 @@ h1, h2, h3 {
 
   .home-footer .to-top,
   .home-footer .home-credit { padding: 16px 0 26px; }
+
+  /* Phones: "back to top" becomes just an arrow in a circle outline, its
+     bottom edge level with the baseline of the credit's last line (about
+     32px up from the bottom of the page, like the credit text). */
+  .home-footer { align-items: flex-end; }
+  .home-footer .to-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    margin: 0 0 32px auto;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    line-height: 1;
+  }
+  .home-footer .to-top[hidden] { display: none; }
+  .to-top-label { display: none; }
+  .home-footer .to-top-arrow { font-size: 11px; letter-spacing: 0; }
 }
 
 /* Typography refinements */
