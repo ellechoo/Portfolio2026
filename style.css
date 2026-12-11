@@ -770,6 +770,26 @@ button.contact-toggle {
   transition: transform 0.35s ease;
 }
 
+/* Once main.js knows the media's real proportions (--ar, width/height),
+   the frame takes exactly that shape: thumbnail height wide, but if that
+   is wider than the card can be (phones), narrower and shorter together.
+   The image/video then fills it exactly, so the outline and the zoom clip
+   sit right on the picture's edges. */
+.project-image.has-ar { height: auto; }
+.project-frame.has-ar {
+  flex: none; /* max-width: 100% (above) does the shrinking, keeping the shape */
+  height: auto;
+  width: calc(var(--thumb-height) * var(--ar));
+  aspect-ratio: var(--ar);
+}
+.project-frame.has-ar img,
+.project-frame.has-ar video {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
 /* Hover: the image zooms in slightly, clipped by .project-frame so it
    stays inside its own edges. Mouse/trackpad only (a tap would leave it
    stuck zoomed). */

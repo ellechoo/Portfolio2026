@@ -230,6 +230,23 @@
 
   /* ---------- media element builder (shared by thumbnails + detail) ---------- */
 
+  /* Once a thumbnail's real proportions are known, its frame takes exactly
+     that shape (CSS .has-ar): the thumbnail height, or narrower and shorter
+     together when that would be wider than the screen. Without this, a
+     wide video squeezed to fit a phone's width kept the full height and
+     showed blank bands above and below inside its box (and its outline). */
+  function fitFrame(wrap, frame, media, eventName, size) {
+    function apply() {
+      var wh = size();
+      if (!wh[0] || !wh[1]) return false;
+      frame.style.setProperty("--ar", (wh[0] / wh[1]).toFixed(5));
+      frame.classList.add("has-ar");
+      wrap.classList.add("has-ar");
+      return true;
+    }
+    if (!apply()) media.addEventListener(eventName, apply, { once: true });
+  }
+
   function buildThumbMedia(project) {
     var thumb = project.thumbnail;
     if (!thumb || !thumb.src) return null;
@@ -251,12 +268,14 @@
       video.preload = "metadata";
       frame.appendChild(video);
       autoplayInView(video, wrap);
+      fitFrame(wrap, frame, video, "loadedmetadata", function () { return [video.videoWidth, video.videoHeight]; });
     } else {
       var img = document.createElement("img");
       img.src = thumb.src;
       img.alt = project.title || "";
       img.loading = "lazy";
       frame.appendChild(img);
+      fitFrame(wrap, frame, img, "load", function () { return [img.naturalWidth, img.naturalHeight]; });
     }
     return wrap;
   }
@@ -923,6 +942,23 @@
     }
   }
 
+  var NOTE_DARKEST = 0.5; // how far the darkest note leans toward the ink colour
+  function noteShade(t) {
+    var cs = getComputedStyle(document.documentElement);
+    function rgb(v, fallback) {
+      var h = (v || "").trim().replace("#", "");
+      if (h.length === 3) h = h.replace(/./g, "$&$&");
+      if (!/^[0-9a-f]{6}$/i.test(h)) h = fallback;
+      return [0, 2, 4].map(function (k) { return parseInt(h.substr(k, 2), 16); });
+    }
+    var a = rgb(cs.getPropertyValue("--accent"), "2573fb");
+    var d = rgb(cs.getPropertyValue("--ink"), "000b69");
+    var k = Math.max(0, Math.min(1, t || 0)) * NOTE_DARKEST;
+    return "#" + a.map(function (c, j) {
+      return ("0" + Math.round(c + (d[j] - c) * k).toString(16)).slice(-2);
+    }).join("");
+  }
+
   function startAboutBubbles(intro) {
     stopAboutBubbles();
     var layer = els.aboutContent.querySelector(".about-bubbles");
@@ -973,7 +1009,7 @@
         }
         textEl.appendChild(w);
       });
-      return { el: el, hue: hue, text: fullText, short: el.getAttribute("data-short") || "", glyphs: glyphs, canvas: lensCanvas, ctx: null, imgData: null, lut: null, lensOn: false, textEl: textEl, chars: fullText.length, x: 0, y: 0, vx: 0, vy: 0, r: 40, m: 1600, cruise: 26 + Math.random() * 16, tx: 0, ty: 0, pvx: 0, pvy: 0 };
+      return { el: el, hue: hue, shade: n <= 1 ? 0 : i / (n - 1), text: fullText, short: el.getAttribute("data-short") || "", glyphs: glyphs, canvas: lensCanvas, ctx: null, imgData: null, lut: null, lensOn: false, textEl: textEl, chars: fullText.length, x: 0, y: 0, vx: 0, vy: 0, r: 40, m: 1600, cruise: 26 + Math.random() * 16, tx: 0, ty: 0, pvx: 0, pvy: 0 };
     });
 
     // Pick the largest base font (bubble diameters follow it) at which all
@@ -1602,10 +1638,11 @@
         sp.textContent = word;
         note.appendChild(sp);
       });
-      // Every note is the site's accent blue (read from CSS so the lens
-      // bitmap and the connecting line can use a real colour value).
-      var noteBlue = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2573fb";
-      note.style.setProperty("--note-color", noteBlue);
+      // Notes run from the accent blue (lightest) to a deeper blue, one
+      // step per bubble: the accent mixed with up to NOTE_DARKEST of the ink
+      // colour. Worked out as a real hex value so the lens bitmap and the
+      // connecting line can use it too.
+      note.style.setProperty("--note-color", noteShade(b.shade));
       var tiltDeg = (Math.random() - 0.5) * 6;
       note._tilt = tiltDeg * Math.PI / 180;
       note.style.setProperty("--tilt", tiltDeg.toFixed(1) + "deg");
